@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rbxcondos-discord-support
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python main.py
+    healthCheckPath: /health
+    envVars:
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: TICKET_CATEGORY_ID
+        value: "1570176049541677147"
+      - key: GROQ_MODEL
+        value: "llama-3.3-70b-versatile"
+      - key: WEBSITE_URL
+        value: "https://rbxcondos.xyz"
