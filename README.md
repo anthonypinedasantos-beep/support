@@ -10,34 +10,21 @@ que estén dentro de la categoría de tickets configurada. Responde en el idioma
 - `TICKET_CATEGORY_ID`: ID de la categoría de tickets (por defecto `1570176049541677147`).
 - `GROQ_MODEL`: modelo de Groq (por defecto `openai/gpt-oss-20b`).
 - `WEBSITE_URL`: web que conoce el asistente.
-- `SERVER_KNOWLEDGE_BASE` (opcional): información oficial del servidor para la IA. Puedes escribir varias líneas con normas, sistemas, roles, canales importantes, cómo abrir tickets, enlaces oficiales, horarios del equipo, preguntas frecuentes y procedimientos. No incluyas contraseñas, tokens ni datos privados.
 - `PORT`: Render lo proporciona automáticamente.
 
-### Cómo hacer que conozca tu servidor
+### Conocimiento automático del producto y del servidor
 
-En cada consulta de un ticket, el bot añade automáticamente información que Discord le permite ver: nombre y descripción del servidor, canal y tema del ticket, categorías, canales de texto y sus temas, canal de reglas y roles del usuario. Esto le permite responder preguntas como «¿dónde está el canal de anuncios?» o «¿qué rol tengo?» sin inventarse los datos.
+No hace falta configurar ninguna variable adicional en Render.
 
-Para enseñarle normas y detalles que no aparecen en los nombres o temas de canales, configura `SERVER_KNOWLEDGE_BASE` en Render. Ejemplo:
+El bot incluye una base de conocimiento construida a partir de las páginas públicas y el código del repositorio oficial de RBXCONDOS: funcionamiento del Condo Requestor, límite de 3 jugadores, verificación de Cloudflare, límite de solicitudes, historial, favoritos, ajustes, cookies, privacidad, enlaces oficiales y preguntas frecuentes. La base también aclara que no hay una tienda ni un checkout integrado documentado, por lo que las consultas de compra se derivan a un moderador.
 
-```text
-NORMAS:
-- Respeta a los demás miembros.
-- No hagas spam ni promociones sin permiso.
+Además, en cada mensaje de un ticket el bot obtiene datos actuales de Discord:
+- Nombre, descripción y cantidad aproximada de miembros del servidor.
+- Categorías y canales que el bot puede ver, junto con sus temas.
+- Canal de reglas, canal de bienvenida y roles del usuario.
+- Mensajes fijados por moderadores o bots en canales informativos públicos (reglas, FAQ, ayuda, anuncios, compras, etc.).
 
-TICKETS:
-- Para pedir ayuda, abre un ticket en la categoría de soporte.
-- Para compras, espera a que un moderador atienda el ticket.
-
-CANALES IMPORTANTES:
-- #announcements: avisos oficiales.
-- #general: conversación de la comunidad.
-
-EQUIPO:
-- Los moderadores atienden consultas y compras.
-- No prometas tiempos de respuesta.
-```
-
-Sustituye el ejemplo por las normas y procesos reales de tu servidor. El bot no puede conocer automáticamente mensajes antiguos, mensajes fijados, el contenido de todos los canales ni sistemas privados; añádelos a esta variable si quieres que los use como conocimiento fiable.
+Solo consulta mensajes fijados en canales informativos; no lee el historial completo de conversaciones ni otros tickets. Para que conozca una norma o procedimiento específico del servidor, el equipo puede publicarlo y fijarlo en el canal informativo correspondiente. El bot necesita permiso para ver el canal y leer su historial.
 
 ## Configuración de Discord
 
