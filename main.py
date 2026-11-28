@@ -292,10 +292,10 @@ async def ask_groq(channel_id: int, user_id: int, username: str, user_text: str)
     messages.append({
         "role": "user",
         "content": (
-            f"Este mensaje es del usuario {username} (ID interno: {user_id}).\\n"
+            f"Este mensaje es del usuario {username} (ID interno: {user_id}).\n"
             "IDIOMA DE RESPUESTA: detecta el idioma de este mensaje y responde en ese mismo idioma. "
-            "No copies el idioma de mensajes anteriores.\\n"
-            f"MENSAJE ACTUAL:\\n{clean_text}"
+            "No copies el idioma de mensajes anteriores.\n"
+            f"MENSAJE ACTUAL:\n{clean_text}"
         ),
     })
 
@@ -452,7 +452,7 @@ async def on_message(message: discord.Message):
 
     last_user_message[cooldown_key] = now
 
-    # Serializa las respuestas por canal para conservar el orden del contexto.
+    # Serializa las respuestas de cada usuario para conservar su propio contexto.
     lock_key = (message.channel.id, message.author.id)
     async with channel_locks[lock_key]:
         async with message.channel.typing():
