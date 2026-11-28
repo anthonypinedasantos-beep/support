@@ -392,11 +392,19 @@ async def build_server_context(guild: discord.Guild, channel, member: discord.Me
                 continue
             pins = await info_channel.pins()
             for pinned in pins[:8]:
-                is_staff_post = (
-                    pinned.author.bot
-                    or pinned.author.guild_permissions.manage_messages
-                    or pinned.author.guild_permissions.administrator
-                    or pinned.author.guild_permissions.manage_guild
+                author_member = (
+                    pinned.author
+                    if isinstance(pinned.author, discord.Member)
+                    else guild.get_member(pinned.author.id)
+                )
+                author_permissions = author_member.guild_permissions if author_member else None
+                is_staff_post = pinned.author.bot or bool(
+                    author_permissions
+                    and (
+                        author_permissions.manage_messages
+                        or author_permissions.administrator
+                        or author_permissions.manage_guild
+                    )
                 )
                 if not is_staff_post:
                     continue
