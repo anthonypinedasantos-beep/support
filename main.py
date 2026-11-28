@@ -943,16 +943,11 @@ async def ticket_resumen(interaction: discord.Interaction):
             "needs_moderator": False,
         })
         result = (
-            f"**Resumen de #{interaction.channel.name}**
-"
-            f"**Clasificación:** {triage.get('category', 'sin_clasificar')}
-"
-            f"**Prioridad:** {triage.get('priority', 'normal')}
-"
-            f"**Revisión humana:** {'Sí' if triage.get('needs_moderator') else 'No detectada'}
-"
-            f"**Mensajes recientes:**
-{chr(10).join(lines[-15:]) or 'Sin mensajes disponibles.'}"
+            f"**Resumen de #{interaction.channel.name}**\n"
+            f"**Clasificación:** {triage.get('category', 'sin_clasificar')}\n"
+            f"**Prioridad:** {triage.get('priority', 'normal')}\n"
+            f"**Revisión humana:** {'Sí' if triage.get('needs_moderator') else 'No detectada'}\n"
+            f"**Mensajes recientes:**\n{chr(10).join(lines[-15:]) or 'Sin mensajes disponibles.'}"
         )
         await interaction.followup.send(result[:3800], ephemeral=True)
     except (discord.Forbidden, discord.HTTPException):
