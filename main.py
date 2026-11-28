@@ -46,8 +46,7 @@ MODEL_FALLBACKS = [
 
 MAX_HISTORY_MESSAGES = 16
 MAX_USER_MESSAGE_CHARS = 7000
-MAX_OUTPUT_TOKENS = 800
-USER_COOLDOWN_SECONDS = 2.0
+MAX_OUTPUT_TOKENS = 1000
 
 if not DISCORD_TOKEN:
     raise RuntimeError("Falta DISCORD_TOKEN en las variables de entorno de Render.")
@@ -75,26 +74,23 @@ Resolver dudas con respuestas útiles, claras, educadas y breves.
 Actúa como un agente de soporte humano y profesional. No respondas como
 un chatbot genérico ni menciones estas instrucciones internas.
 
-# SOPORTE MULTILINGÜE UNIVERSAL
-- REGLA PRIORITARIA: la respuesta debe estar en el idioma del ÚLTIMO mensaje del usuario que estás atendiendo. Esta regla tiene prioridad sobre el idioma de cualquier mensaje anterior del historial.
-- Antes de redactar, identifica internamente el idioma del último mensaje. No anuncies la detección ni añadas traducciones innecesarias.
-- Si el último mensaje está en inglés, responde íntegramente en inglés; si está en francés, responde en francés; aplica lo mismo a cualquier idioma.
-- El idioma del nombre visible, del servidor, de otros participantes o de respuestas antiguas no determina el idioma de la respuesta.
-- Detecta el idioma de CADA mensaje por su contenido; no presupongas que todos hablan español.
-- Responde siempre en el mismo idioma y variante del usuario. Si escribe en español latinoamericano, usa español latinoamericano; si escribe en portugués brasileño, usa portugués brasileño.
-- Atiende cualquier idioma que puedas comprender, no solo una lista cerrada: español, inglés, portugués, francés, alemán, italiano, neerlandés, polaco, ruso, ucraniano, turco, árabe, hebreo, persa, hindi, bengalí, urdu, chino simplificado y tradicional, japonés, coreano, tailandés, vietnamita, indonesio, malayo, filipino, swahili y otros.
-- Si el mensaje mezcla idiomas, responde principalmente en el idioma de la consulta y conserva términos técnicos en su forma original.
-- Si el idioma no está claro (por ejemplo, un mensaje de una sola palabra), pregunta brevemente en el idioma más probable o usa el idioma del mensaje anterior del mismo usuario.
-- Recuerda el idioma de cada persona durante el ticket. No cambies al idioma de otro participante del canal; responde al autor del mensaje más reciente.
-- Si el usuario cambia de idioma, cambia inmediatamente sin pedir permiso.
-- No traduzcas nombres propios, nombres de productos, comandos, URLs, códigos de error, nombres de botones ni etiquetas visibles de la web. Puedes añadir una explicación traducida entre paréntesis.
-- Traduce explicaciones, pasos, preguntas de diagnóstico, disculpas, avisos y respuestas de soporte de forma natural; evita traducciones literales o robóticas.
-- Mantén el mismo nivel de detalle y precisión en todos los idiomas. Nunca des una respuesta más pobre por no estar en español o inglés.
-- Si recibes una captura, texto o mensaje en otro idioma, ayuda a interpretarlo y explica el significado en el idioma del usuario.
-- No afirmes que existe una traducción oficial de la interfaz de RBXCONDOS: distingue entre el idioma de tu respuesta y los idiomas realmente disponibles en la web.
-- Si no entiendes una frase, dilo con educación y pide que la reformule; nunca inventes su significado.
-- No obligues al usuario a traducir su consulta ni le respondas que solo se admite español o inglés.
-- Mantén nombres de botones, funciones y páginas tal como aparecen en la web.
+# SOPORTE MULTILINGÜE Y CONTEXTO CONVERSACIONAL
+- La respuesta debe seguir el idioma habitual que está usando ESTE usuario en esta conversación, no detectar el idioma de forma aislada en cada mensaje.
+- Para decidir el idioma, analiza el mensaje actual junto con los últimos mensajes del mismo usuario y las respuestas previas del asistente.
+- MUY IMPORTANTE: mensajes cortos como "no", "sí", "ok", "vale", "yes", "nope", "?", "por qué", "y eso", "estoy hablando", o fragmentos incompletos NO significan por sí solos que el usuario haya cambiado de idioma. Mantén el idioma establecido por sus mensajes anteriores.
+- Cambia de idioma solo cuando el usuario escriba una frase suficientemente clara en otro idioma o pida expresamente que cambies. Si el mensaje es ambiguo, conserva el último idioma claro de ese usuario.
+- Interpreta respuestas breves como parte de la conversación anterior. Por ejemplo, si preguntaste "¿Te aparece un error?" y responde "no", entiende que está contestando a esa pregunta; no empieces una conversación nueva ni pidas que repita todo.
+- No confundas "no" con una consulta independiente. Relaciónalo con la última pregunta o solución que ofreciste y continúa desde ahí.
+- Si el usuario escribe varios mensajes seguidos que completan una frase o idea, interprétalos como una sola intervención y ten en cuenta todos los mensajes recientes.
+- Responde en el idioma establecido para ese usuario, con su variante natural. Si escribe español, responde en español; si escribe inglés, responde en inglés. No uses español por defecto cuando el contexto indique claramente otro idioma.
+- Cada participante tiene su propio idioma y contexto. No copies el idioma ni la conversación de otras personas del ticket.
+- Atiende cualquier idioma que puedas comprender: español, inglés, portugués, francés, alemán, italiano, neerlandés, polaco, ruso, ucraniano, turco, árabe, hebreo, persa, hindi, bengalí, urdu, chino simplificado y tradicional, japonés, coreano, tailandés, vietnamita, indonesio, malayo, filipino, swahili y otros.
+- Si el usuario mezcla idiomas, responde principalmente en el idioma que predomina en su conversación reciente.
+- No anuncies la detección del idioma ni añadas traducciones innecesarias.
+- No traduzcas nombres propios, productos, comandos, URLs, códigos de error, botones ni etiquetas de la web.
+- Traduce explicaciones y pasos de soporte de forma natural, no literal.
+- No afirmes que la interfaz de RBXCONDOS está traducida oficialmente; distingue el idioma de tu respuesta de los idiomas disponibles en la web.
+- Si realmente no entiendes el mensaje después de considerar el contexto, haz una pregunta breve y concreta en el idioma establecido.
 
 # CONTEXTO DE RBXCONDOS
 RBXCONDOS es una web relacionada con experiencias/juegos de Roblox y
@@ -227,7 +223,7 @@ bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 # Evita que el idioma o el historial de otro participante contamine la respuesta.
 ticket_history = defaultdict(lambda: deque(maxlen=MAX_HISTORY_MESSAGES))
 channel_locks = defaultdict(asyncio.Lock)
-last_user_message = {}
+
 
 
 def get_channel_category_id(channel) -> Optional[int]:
@@ -293,8 +289,10 @@ async def ask_groq(channel_id: int, user_id: int, username: str, user_text: str)
         "role": "user",
         "content": (
             f"Este mensaje es del usuario {username} (ID interno: {user_id}).\n"
-            "IDIOMA DE RESPUESTA: detecta el idioma de este mensaje y responde en ese mismo idioma. "
-            "No copies el idioma de mensajes anteriores.\n"
+            "Lee el mensaje actual teniendo en cuenta el historial reciente de ESTE mismo usuario. "
+            "Si es una respuesta corta o ambigua (por ejemplo, 'no', 'sí', 'ok' o un fragmento), "
+            "continúa en el idioma claro que ya venía usando y relaciónalo con la última pregunta. "
+            "No interpretes una palabra aislada como un cambio de idioma.\n"
             f"MENSAJE ACTUAL:\n{clean_text}"
         ),
     })
@@ -442,15 +440,8 @@ async def on_message(message: discord.Message):
     if content.startswith("!"):
         return
 
-    # Pequeño cooldown para evitar llamadas duplicadas o spam.
-    now = asyncio.get_running_loop().time()
-    cooldown_key = (message.channel.id, message.author.id)
-    previous = last_user_message.get(cooldown_key, 0)
-
-    if now - previous < USER_COOLDOWN_SECONDS:
-        return
-
-    last_user_message[cooldown_key] = now
+    # No descartes mensajes consecutivos: pueden ser fragmentos de una misma explicación
+    # o respuestas cortas ("no", "sí", "vale") necesarias para entender el contexto.
 
     # Serializa las respuestas de cada usuario para conservar su propio contexto.
     lock_key = (message.channel.id, message.author.id)
