@@ -10,7 +10,34 @@ que estén dentro de la categoría de tickets configurada. Responde en el idioma
 - `TICKET_CATEGORY_ID`: ID de la categoría de tickets (por defecto `1570176049541677147`).
 - `GROQ_MODEL`: modelo de Groq (por defecto `openai/gpt-oss-20b`).
 - `WEBSITE_URL`: web que conoce el asistente.
+- `SERVER_KNOWLEDGE_BASE` (opcional): información oficial del servidor para la IA. Puedes escribir varias líneas con normas, sistemas, roles, canales importantes, cómo abrir tickets, enlaces oficiales, horarios del equipo, preguntas frecuentes y procedimientos. No incluyas contraseñas, tokens ni datos privados.
 - `PORT`: Render lo proporciona automáticamente.
+
+### Cómo hacer que conozca tu servidor
+
+En cada consulta de un ticket, el bot añade automáticamente información que Discord le permite ver: nombre y descripción del servidor, canal y tema del ticket, categorías, canales de texto y sus temas, canal de reglas y roles del usuario. Esto le permite responder preguntas como «¿dónde está el canal de anuncios?» o «¿qué rol tengo?» sin inventarse los datos.
+
+Para enseñarle normas y detalles que no aparecen en los nombres o temas de canales, configura `SERVER_KNOWLEDGE_BASE` en Render. Ejemplo:
+
+```text
+NORMAS:
+- Respeta a los demás miembros.
+- No hagas spam ni promociones sin permiso.
+
+TICKETS:
+- Para pedir ayuda, abre un ticket en la categoría de soporte.
+- Para compras, espera a que un moderador atienda el ticket.
+
+CANALES IMPORTANTES:
+- #announcements: avisos oficiales.
+- #general: conversación de la comunidad.
+
+EQUIPO:
+- Los moderadores atienden consultas y compras.
+- No prometas tiempos de respuesta.
+```
+
+Sustituye el ejemplo por las normas y procesos reales de tu servidor. El bot no puede conocer automáticamente mensajes antiguos, mensajes fijados, el contenido de todos los canales ni sistemas privados; añádelos a esta variable si quieres que los use como conocimiento fiable.
 
 ## Configuración de Discord
 
