@@ -50,6 +50,7 @@ No pongas tus claves dentro del código ni las subas a GitHub.
 
 - `/soporte`: muestra qué hace el asistente.
 - `/limpiar_contexto`: reinicia el contexto de conversación del ticket actual.
+- `/ticket_resumen`: muestra un resumen privado del ticket a moderadores con permisos Manage Messages o Administrator.
 
 ## Clasificación, seguridad y moderación
 
