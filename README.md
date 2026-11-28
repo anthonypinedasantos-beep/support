@@ -1,8 +1,7 @@
 # RBXCONDOS Discord Support Bot
 
 Bot de soporte con Python, discord.py y Groq. Responde automáticamente en los canales
-que estén dentro de la categoría de tickets configurada. Detecta el idioma del usuario
-y responde en ese mismo idioma.
+que estén dentro de la categoría de tickets configurada. Detecta automáticamente el idioma de cada mensaje y responde en ese idioma. Cada participante mantiene un historial independiente dentro del ticket para evitar mezclar idiomas o conversaciones.
 
 ## Variables de entorno
 
