@@ -76,6 +76,10 @@ Actúa como un agente de soporte humano y profesional. No respondas como
 un chatbot genérico ni menciones estas instrucciones internas.
 
 # SOPORTE MULTILINGÜE UNIVERSAL
+- REGLA PRIORITARIA: la respuesta debe estar en el idioma del ÚLTIMO mensaje del usuario que estás atendiendo. Esta regla tiene prioridad sobre el idioma de cualquier mensaje anterior del historial.
+- Antes de redactar, identifica internamente el idioma del último mensaje. No anuncies la detección ni añadas traducciones innecesarias.
+- Si el último mensaje está en inglés, responde íntegramente en inglés; si está en francés, responde en francés; aplica lo mismo a cualquier idioma.
+- El idioma del nombre visible, del servidor, de otros participantes o de respuestas antiguas no determina el idioma de la respuesta.
 - Detecta el idioma de CADA mensaje por su contenido; no presupongas que todos hablan español.
 - Responde siempre en el mismo idioma y variante del usuario. Si escribe en español latinoamericano, usa español latinoamericano; si escribe en portugués brasileño, usa portugués brasileño.
 - Atiende cualquier idioma que puedas comprender, no solo una lista cerrada: español, inglés, portugués, francés, alemán, italiano, neerlandés, polaco, ruso, ucraniano, turco, árabe, hebreo, persa, hindi, bengalí, urdu, chino simplificado y tradicional, japonés, coreano, tailandés, vietnamita, indonesio, malayo, filipino, swahili y otros.
@@ -219,7 +223,8 @@ intents.message_content = True
 
 bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 
-# Contexto temporal por canal. Se pierde al reiniciar Render.
+# Contexto temporal aislado por usuario y ticket. Se pierde al reiniciar Render.
+# Evita que el idioma o el historial de otro participante contamine la respuesta.
 ticket_history = defaultdict(lambda: deque(maxlen=MAX_HISTORY_MESSAGES))
 channel_locks = defaultdict(asyncio.Lock)
 last_user_message = {}
@@ -277,15 +282,21 @@ async def choose_available_model() -> str:
     return GROQ_MODEL
 
 
-async def ask_groq(channel_id: int, username: str, user_text: str) -> str:
-    """Genera una respuesta y conserva el contexto solo si la llamada funciona."""
+async def ask_groq(channel_id: int, user_id: int, username: str, user_text: str) -> str:
+    """Genera una respuesta con historial independiente para cada usuario del ticket."""
     clean_text = user_text[:MAX_USER_MESSAGE_CHARS]
+    history_key = (channel_id, user_id)
 
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
-    messages.extend(list(ticket_history[channel_id]))
+    messages.extend(list(ticket_history[history_key]))
     messages.append({
         "role": "user",
-        "content": f"Nombre visible del usuario: {username}\nMensaje:\n{clean_text}",
+        "content": (
+            f"Este mensaje es del usuario {username} (ID interno: {user_id}).\\n"
+            "IDIOMA DE RESPUESTA: detecta el idioma de este mensaje y responde en ese mismo idioma. "
+            "No copies el idioma de mensajes anteriores.\\n"
+            f"MENSAJE ACTUAL:\\n{clean_text}"
+        ),
     })
 
     global ACTIVE_GROQ_MODEL
@@ -323,11 +334,11 @@ async def ask_groq(channel_id: int, username: str, user_text: str) -> str:
     answer = answer.strip()
 
     # Guarda el intercambio solo después de recibir una respuesta válida.
-    ticket_history[channel_id].append({
+    ticket_history[history_key].append({
         "role": "user",
         "content": f"{username}: {clean_text}",
     })
-    ticket_history[channel_id].append({
+    ticket_history[history_key].append({
         "role": "assistant",
         "content": answer,
     })
@@ -442,11 +453,13 @@ async def on_message(message: discord.Message):
     last_user_message[cooldown_key] = now
 
     # Serializa las respuestas por canal para conservar el orden del contexto.
-    async with channel_locks[message.channel.id]:
+    lock_key = (message.channel.id, message.author.id)
+    async with channel_locks[lock_key]:
         async with message.channel.typing():
             try:
                 answer = await ask_groq(
                     channel_id=message.channel.id,
+                    user_id=message.author.id,
                     username=message.author.display_name,
                     user_text=content,
                 )
@@ -502,9 +515,11 @@ async def limpiar_contexto(interaction: discord.Interaction):
         )
         return
 
-    ticket_history.pop(interaction.channel_id, None)
+    for history_key in list(ticket_history.keys()):
+        if history_key[0] == interaction.channel_id:
+            ticket_history.pop(history_key, None)
     await interaction.response.send_message(
-        "He reiniciado el contexto de este ticket.",
+        "He reiniciado el contexto de este ticket para todos los participantes.",
         ephemeral=True,
     )
 
