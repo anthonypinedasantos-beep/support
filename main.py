@@ -314,6 +314,7 @@ bot = commands.Bot(command_prefix="!", intents=intents, help_command=None)
 ticket_history = defaultdict(lambda: deque(maxlen=MAX_HISTORY_MESSAGES))
 channel_locks = defaultdict(asyncio.Lock)
 ticket_triage = {}
+moderator_alert_state = {}
 recent_user_messages = defaultdict(lambda: deque(maxlen=12))
 
 ABUSE_PATTERNS = [
@@ -406,12 +407,14 @@ def get_private_staff_channel(guild: discord.Guild):
     return None
 
 
-def build_ticket_summary(channel, user_id: int, username: str, triage: dict) -> str:
+def build_ticket_summary(channel, user_id: int, username: str, triage: dict, current_text: str = "") -> str:
     entries = list(ticket_history.get((channel.id, user_id), []))
     user_lines = [
         redact_sensitive_text(str(item.get("content", "")).split(": ", 1)[-1])
         for item in entries if item.get("role") == "user"
     ]
+    if current_text:
+        user_lines.append(redact_sensitive_text(current_text))
     details = " | ".join(line for line in user_lines[-5:] if line) or "Sin descripción suficiente."
     reasons = ", ".join(triage.get("reasons", [])) or "Revisión rutinaria"
     return (
@@ -425,13 +428,17 @@ def build_ticket_summary(channel, user_id: int, username: str, triage: dict) -> 
     )
 
 
-async def notify_moderators(guild: discord.Guild, channel, user_id: int, username: str, triage: dict):
+async def notify_moderators(guild: discord.Guild, channel, user_id: int, username: str, triage: dict, current_text: str = ""):
+    signature = (triage.get("category"), triage.get("priority"), triage.get("abuse_flag"), triage.get("injection_flag"), triage.get("spam_flag"))
+    if moderator_alert_state.get(channel.id) == signature:
+        return False
     staff_channel = get_private_staff_channel(guild)
     if staff_channel is None:
         log.warning("Ticket requiere moderador pero no hay canal privado de staff. ticket=%s", channel.id)
         return False
     try:
-        await staff_channel.send(build_ticket_summary(channel, user_id, username, triage))
+        await staff_channel.send(build_ticket_summary(channel, user_id, username, triage, current_text))
+        moderator_alert_state[channel.id] = signature
         return True
     except discord.HTTPException:
         log.exception("No se pudo enviar el resumen al canal privado de staff.")
@@ -821,7 +828,7 @@ async def on_message(message: discord.Message):
                     ))
                     await notify_moderators(
                         message.guild, message.channel, message.author.id,
-                        message.author.display_name, triage,
+                        message.author.display_name, triage, content,
                     )
                     await message.reply(
                         "He detectado varios mensajes repetidos. Para ayudarte mejor, "
@@ -833,7 +840,7 @@ async def on_message(message: discord.Message):
                 if triage["needs_moderator"] or triage["abuse_flag"] or triage["injection_flag"]:
                     await notify_moderators(
                         message.guild, message.channel, message.author.id,
-                        message.author.display_name, triage,
+                        message.author.display_name, triage, content,
                     )
 
                 server_context = await build_server_context(
