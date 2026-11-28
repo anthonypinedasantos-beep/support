@@ -339,9 +339,12 @@ async def build_server_context(guild: discord.Guild, channel, member: discord.Me
     visible_channels = []
     knowledge_channels = []
     keywords = (
-        "rule", "norm", "faq", "info", "help", "support", "announcement",
-        "news", "ticket", "purchase", "buy", "shop", "compra", "venta",
-        "welcome", "guide", "ayuda", "soporte", "anuncio"
+        "rule", "rules", "regla", "reglas", "norm", "norma", "normas",
+        "faq", "frequently", "pregunta", "preguntas", "info", "informacion",
+        "information", "help", "support", "announcement", "anuncio", "anuncios",
+        "news", "ticket", "purchase", "buy", "shop", "compra", "compras",
+        "venta", "welcome", "bienvenida", "guide", "guideline", "guia",
+        "ayuda", "soporte", "how-to", "start-here"
     )
 
     for item in guild.channels:
@@ -367,7 +370,8 @@ async def build_server_context(guild: discord.Guild, channel, member: discord.Me
         visible_channels.append(entry)
 
         searchable = f"{item.name} {topic or ''}".lower()
-        if any(word in searchable for word in keywords):
+        is_rules_channel = bool(guild.rules_channel and item.id == guild.rules_channel.id)
+        if is_rules_channel or any(word in searchable for word in keywords):
             if isinstance(item, discord.TextChannel):
                 knowledge_channels.append(item)
 
