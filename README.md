@@ -1,7 +1,7 @@
 # RBXCONDOS Discord Support Bot
 
 Bot de soporte con Python, discord.py y Groq. Responde automáticamente en los canales
-que estén dentro de la categoría de tickets configurada. Responde en el idioma que cada participante esté usando, manteniendo la continuidad cuando envía respuestas cortas como «no», «sí» u «ok». Interpreta esos mensajes con el contexto de la conversación y no los trata como un cambio de idioma. Cada participante mantiene un historial independiente dentro del ticket para evitar mezclar conversaciones. Los mensajes consecutivos no se descartan por un cooldown.
+que estén dentro de la categoría de tickets configurada. Responde en el idioma que cada participante esté usando, manteniendo la continuidad cuando envía respuestas cortas como «no», «sí» u «ok». Interpreta esos mensajes con el contexto de la conversación y no los trata como un cambio de idioma. Cada participante mantiene un historial independiente dentro del ticket para evitar mezclar conversaciones. Los mensajes consecutivos no se descartan por un cooldown. El bot también interpreta mensajes con faltas y abreviaturas, formula preguntas de aclaración concretas, clasifica automáticamente los tickets, estima su prioridad, detecta señales de spam/abuso e intentos de manipular las instrucciones, y prepara avisos internos para moderadores.
 
 ## Variables de entorno
 
@@ -51,9 +51,23 @@ No pongas tus claves dentro del código ni las subas a GitHub.
 - `/soporte`: muestra qué hace el asistente.
 - `/limpiar_contexto`: reinicia el contexto de conversación del ticket actual.
 
+## Clasificación, seguridad y moderación
+
+- Cada mensaje se clasifica por tipo: consulta general, Requestor, error técnico, cuenta, pago/compra o seguridad.
+- Se asigna prioridad baja, normal, alta o urgente mediante señales del mensaje y del contexto reciente.
+- Pagos, seguridad, cuentas comprometidas, amenazas, intentos de manipular instrucciones y repeticiones idénticas se marcan para revisión humana.
+- El bot busca un canal privado de staff con uno de estos nombres: `support-log`, `ticket-log`, `mod-log`, `staff-log`, `staff-chat`, `moderation-log` o `soporte-log`. Para enviar avisos, el canal debe estar oculto a @everyone y permitir que el bot envíe mensajes.
+- Los avisos incluyen categoría, prioridad, motivo y un resumen del problema. Se evita repetir la misma alerta en cada mensaje.
+- El comando `/ticket_resumen` permite a moderadores con permiso Manage Messages o Administrator consultar un resumen privado del historial reciente.
+- El detector de spam solo marca repeticiones idénticas frecuentes; no bloquea respuestas breves normales como «sí» o «no».
+- La detección de insultos, amenazas e inyección de instrucciones es preventiva y puede generar falsos positivos. No aplica sanciones automáticas.
+- Se ocultan patrones comunes de credenciales antes de incluir mensajes en resúmenes internos. No se debe compartir información sensible en tickets.
+
 ## Límites actuales
 
 - Solo responde en canales que cuelgan directamente de la categoría configurada.
-- El contexto reciente se guarda en memoria; se pierde al reiniciar el servicio.
+- El contexto reciente, las prioridades y las alertas se guardan en memoria; se pierden al reiniciar el servicio.
+- La clasificación combina reglas y palabras clave; no es una decisión infalible ni sustituye la revisión de moderadores.
+- Los avisos automáticos requieren un canal privado de staff con uno de los nombres admitidos. Si no existe, el bot deja constancia en los registros de Render.
 - No analiza imágenes ni archivos adjuntos. Pide al usuario que describa el problema.
 - La IA no puede consultar por sí sola datos privados o el estado real de pedidos/cuentas.
