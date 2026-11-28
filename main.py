@@ -334,7 +334,7 @@ INJECTION_PATTERNS = [
     )
 ]
 SECRET_PATTERNS = [
-    re.compile(r"(?i)\b(?:sk-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,}|mfa\.[a-z0-9_-]{20,})\b"),
+    re.compile(r"(?i)\b(?:sk-[a-z0-9_-]{16,}|gh[pousr]_[a-z0-9]{20,}|mfa\.[a-z0-9_-]{20,}|[a-z0-9_-]{24,}\.[a-z0-9_-]{6,}\.[a-z0-9_-]{20,})\b"),
     re.compile(r"(?i)(password|contraseña|token|api[_ -]?key)\s*[:=]\s*\S+"),
 ]
 
@@ -429,7 +429,7 @@ def build_ticket_summary(channel, user_id: int, username: str, triage: dict, cur
 
 
 async def notify_moderators(guild: discord.Guild, channel, user_id: int, username: str, triage: dict, current_text: str = ""):
-    signature = (triage.get("category"), triage.get("priority"), triage.get("abuse_flag"), triage.get("injection_flag"), triage.get("spam_flag"))
+    signature = (user_id, triage.get("category"), triage.get("priority"), triage.get("abuse_flag"), triage.get("injection_flag"), triage.get("spam_flag"))
     if moderator_alert_state.get(channel.id) == signature:
         return False
     staff_channel = get_private_staff_channel(guild)
