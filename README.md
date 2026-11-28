@@ -1,14 +1,14 @@
 # RBXCONDOS Discord Support Bot
 
 Bot de soporte con Python, discord.py y Groq. Responde automáticamente en los canales
-que estén dentro de la categoría de tickets configurada. Detecta automáticamente el idioma de cada mensaje y responde en ese idioma. Cada participante mantiene un historial independiente dentro del ticket para evitar mezclar idiomas o conversaciones.
+que estén dentro de la categoría de tickets configurada. Responde en el idioma que cada participante esté usando, manteniendo la continuidad cuando envía respuestas cortas como «no», «sí» u «ok». Interpreta esos mensajes con el contexto de la conversación y no los trata como un cambio de idioma. Cada participante mantiene un historial independiente dentro del ticket para evitar mezclar conversaciones. Los mensajes consecutivos no se descartan por un cooldown.
 
 ## Variables de entorno
 
 - `DISCORD_TOKEN`: token del bot de Discord.
 - `GROQ_API_KEY`: clave API de Groq.
 - `TICKET_CATEGORY_ID`: ID de la categoría de tickets (por defecto `1570176049541677147`).
-- `GROQ_MODEL`: modelo de Groq (por defecto `llama-3.3-70b-versatile`).
+- `GROQ_MODEL`: modelo de Groq (por defecto `openai/gpt-oss-20b`).
 - `WEBSITE_URL`: web que conoce el asistente.
 - `PORT`: Render lo proporciona automáticamente.
 
