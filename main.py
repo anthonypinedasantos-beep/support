@@ -346,11 +346,14 @@ async def build_server_context(guild: discord.Guild, channel, member: discord.Me
 
     for item in guild.channels:
         if isinstance(item, discord.CategoryChannel):
-            categories.append(item.name)
+            if not me or item.permissions_for(me).view_channel:
+                categories.append(item.name)
             continue
         if not isinstance(item, (discord.TextChannel, discord.ForumChannel)):
             continue
         if item.category_id == TICKET_CATEGORY_ID:
+            continue
+        if item.name.lower().startswith(("ticket-", "ticket_", "transcript-", "closed-")):
             continue
         if me and not item.permissions_for(me).view_channel:
             continue
@@ -389,11 +392,13 @@ async def build_server_context(guild: discord.Guild, channel, member: discord.Me
                 continue
             pins = await info_channel.pins()
             for pinned in pins[:8]:
-                if pinned.author.bot or (
-                    not pinned.author.guild_permissions.manage_messages
-                    and not pinned.author.guild_permissions.administrator
-                    and not pinned.author.guild_permissions.manage_guild
-                ):
+                is_staff_post = (
+                    pinned.author.bot
+                    or pinned.author.guild_permissions.manage_messages
+                    or pinned.author.guild_permissions.administrator
+                    or pinned.author.guild_permissions.manage_guild
+                )
+                if not is_staff_post:
                     continue
                 body = (pinned.content or "").strip()
                 embed_text = " ".join(
