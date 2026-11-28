@@ -410,11 +410,11 @@ def get_private_staff_channel(guild: discord.Guild):
 def build_ticket_summary(channel, user_id: int, username: str, triage: dict, current_text: str = "") -> str:
     entries = list(ticket_history.get((channel.id, user_id), []))
     user_lines = [
-        redact_sensitive_text(str(item.get("content", "")).split(": ", 1)[-1])
+        discord.utils.escape_mentions(redact_sensitive_text(str(item.get("content", "")).split(": ", 1)[-1]))
         for item in entries if item.get("role") == "user"
     ]
     if current_text:
-        user_lines.append(redact_sensitive_text(current_text))
+        user_lines.append(discord.utils.escape_mentions(redact_sensitive_text(current_text)))
     details = " | ".join(line for line in user_lines[-5:] if line) or "Sin descripción suficiente."
     reasons = ", ".join(triage.get("reasons", [])) or "Revisión rutinaria"
     return (
@@ -437,7 +437,10 @@ async def notify_moderators(guild: discord.Guild, channel, user_id: int, usernam
         log.warning("Ticket requiere moderador pero no hay canal privado de staff. ticket=%s", channel.id)
         return False
     try:
-        await staff_channel.send(build_ticket_summary(channel, user_id, username, triage, current_text))
+        await staff_channel.send(
+            build_ticket_summary(channel, user_id, username, triage, current_text),
+            allowed_mentions=discord.AllowedMentions.none(),
+        )
         moderator_alert_state[channel.id] = signature
         return True
     except discord.HTTPException:
@@ -935,7 +938,7 @@ async def ticket_resumen(interaction: discord.Interaction):
         async for item in interaction.channel.history(limit=40, oldest_first=True):
             if item.author.bot:
                 continue
-            body = redact_sensitive_text((item.content or "").strip())
+            body = discord.utils.escape_mentions(redact_sensitive_text((item.content or "").strip()))
             if body:
                 lines.append(f"{discord.utils.escape_markdown(item.author.display_name)}: {body}")
         triage = ticket_triage.get(interaction.channel_id, {
