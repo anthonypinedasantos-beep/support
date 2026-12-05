@@ -12,19 +12,49 @@ que estén dentro de la categoría de tickets configurada. Responde en el idioma
 - `WEBSITE_URL`: web que conoce el asistente.
 - `PORT`: Render lo proporciona automáticamente.
 
-### Conocimiento automático del producto y del servidor
+### Conocimiento de RBXCONDOS y del servidor
 
-No hace falta configurar ninguna variable adicional en Render.
+El bot incluye una base de conocimiento contrastada con el repositorio público
+`anthonypinedasantos-beep/muu`, especialmente `CNAME`, `index.html`,
+`requestor/index.html`, `cloudflare-worker.js` y las páginas legales e informativas.
 
-El bot incluye una base de conocimiento construida a partir de las páginas públicas y el código del repositorio oficial de RBXCONDOS: funcionamiento del Condo Requestor, límite de 3 jugadores, verificación de Cloudflare, límite de solicitudes, historial, favoritos, ajustes, cookies, privacidad, enlaces oficiales y preguntas frecuentes. La base también aclara que no hay una tienda ni un checkout integrado documentado, por lo que las consultas de compra se derivan a un moderador.
+La base documenta, entre otras cosas:
+- Dominio oficial `rbxcondos.xyz` y sus secciones públicas.
+- Condo Requestor: verificación Cloudflare Turnstile, selección de experiencias
+  públicas de miembros del grupo Roblox configurado y filtro de capacidad máxima
+  exactamente igual a 3 jugadores.
+- Límite del backend: 5 solicitudes por cada 60 segundos y por IP.
+- Clave comunitaria mostrada en la interfaz: `opi`; no confundirla con la
+  invitación de Discord.
+- Resultados y enlaces de Roblox, historial y favoritos locales (máximo 30 por lista).
+- Settings, notificaciones, actualizaciones, cookies, publicidad y páginas legales.
+- La política de privacidad publicada indica uso exclusivo para mayores de 18 años.
+- No se inventan tiendas, pagos, precios, cuentas, sincronización ni funciones que
+  no estén confirmadas por el código público.
 
-Además, en cada mensaje de un ticket el bot obtiene datos actuales de Discord:
+La base está escrita en `main.py`. Si cambias la web, revisa y actualiza esa
+sección para mantener las respuestas sincronizadas. No hace falta configurar
+ninguna variable nueva en Render.
+
+En cada consulta de ticket el bot también obtiene datos visibles de Discord:
 - Nombre, descripción y cantidad aproximada de miembros del servidor.
-- Categorías y canales que el bot puede ver, junto con sus temas.
+- Categorías, canales visibles y temas.
 - Canal de reglas, canal de bienvenida y roles del usuario.
-- Mensajes fijados por moderadores o bots en canales informativos públicos (reglas, FAQ, ayuda, anuncios, compras, etc.).
+- Mensajes fijados por moderadores o bots en canales informativos públicos.
 
-Solo consulta mensajes fijados en canales informativos; no lee el historial completo de conversaciones ni otros tickets. Para que conozca una norma o procedimiento específico del servidor, el equipo puede publicarlo y fijarlo en el canal informativo correspondiente. El bot necesita permiso para ver el canal y leer su historial.
+Solo consulta mensajes fijados en canales informativos; no lee el historial
+completo de conversaciones ni otros tickets. Para que conozca una norma o
+procedimiento específico del servidor, el equipo puede publicarlo y fijarlo en
+el canal informativo correspondiente. El bot necesita permiso para ver el canal
+y leer su historial.
+
+### Idioma y forma de responder
+
+El bot mantiene un historial independiente para cada participante de cada ticket.
+Responde en el idioma que esa persona está utilizando, conserva el idioma cuando
+recibe respuestas cortas como «sí», «no» u «ok», y solo cambia cuando detecta
+claramente otro idioma o se lo piden. También interpreta faltas y abreviaturas,
+evita repetir preguntas y utiliza un tono natural, claro y breve.
 
 ## Configuración de Discord
 
