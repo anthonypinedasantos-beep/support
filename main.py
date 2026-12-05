@@ -117,7 +117,7 @@ AJUSTES, AVISOS Y ACTUALIZACIONES
 - /settings/ permite configurar preferencias locales como reducir animaciones y mostrar u ocultar el indicador de notificaciones. Se guardan en el navegador.
 - /notifications/ muestra avisos de la web. El estado de lectura se guarda localmente en el dispositivo.
 - /updates/ contiene un registro de cambios del sitio. El código revisado incluye una actualización del 25 de noviembre de 2026 sobre Settings, el centro de notificaciones, la limpieza visual del Requestor y las páginas legales.
-- /staff/ es un apartado público de la web. No confundas esa página con un panel privado ni afirmes que cualquier visitante tiene permisos de staff.
+- /staff/ es la página pública “Staff Application”, un formulario para solicitar entrar al equipo. Pide usuario y perfil de Roblox, nombre de Discord, franja de edad (18–20 o 21–25), zona horaria, disponibilidad, experiencia, respuestas a situaciones de moderación y motivación. En el código público revisado, API_ENDPOINT sigue siendo un marcador YOUR-SUBDOMAIN; la propia página muestra que el endpoint no está configurado y no puede enviar solicitudes hasta que se configure. No prometas que una solicitud se ha enviado ni que garantiza un puesto.
 
 COOKIES, PUBLICIDAD Y PRIVACIDAD
 - La web muestra un aviso de cookies con las opciones “Accept” y “Reject”.
